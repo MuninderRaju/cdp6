@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TET CDP Grand Test - Part 6</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; padding: 20px; line-height: 1.6; }
+        .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #2c3e50, #4ca1af); color: white; padding: 25px; text-align: center; }
+        .timer-bar { background: #eef2f7; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #cbd5e0; position: sticky; top: 0; z-index: 100; }
+        .quiz-body { padding: 25px; }
+        .question-card { margin-bottom: 30px; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; border-left: 5px solid #2c3e50; }
+        .question-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; color: #2d3748; }
+        .option-item { margin-bottom: 10px; }
+        .option-item label { display: block; padding: 12px; border: 1px solid #edf2f7; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+        .option-item label:hover { background: #f7fafc; border-color: #2c3e50; }
+        #submit-btn { width: 100%; padding: 15px; background: #2c3e50; color: white; border: none; border-radius: 8px; font-size: 1.2rem; cursor: pointer; font-weight: bold; }
+        #result-section { display: none; padding: 30px; text-align: center; }
+        .score-circle { width: 150px; height: 150px; border-radius: 50%; background: #2c3e50; color: white; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 20px auto; font-weight: bold; }
+        .review-card { padding: 20px; margin-bottom: 20px; border-radius: 10px; text-align: left; border: 1px solid #ddd; }
+        .correct-card { border-left: 5px solid #38a169; background: #f0fff4; }
+        .wrong-card { border-left: 5px solid #e53e3e; background: #fff5f5; }
+        .footer { background: #333; color: white; padding: 20px; text-align: center; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>TET CDP Grand Test - Part 6</h1>
+        <p>సిలబస్ మొత్తం మీద ప్రాక్టీస్ టెస్ట్</p>
+    </div>
+
+    <div class="timer-bar">
+        <div id="timer" style="font-weight: bold; color: #e53e3e; font-size: 1.2rem;">Time Left: 30:00</div>
+        <div id="q-counter">Questions: 30</div>
+    </div>
+
+    <div class="quiz-body" id="quiz-area">
+        <form id="quizForm">
+            <div id="questions-container"></div>
+            <button type="button" id="submit-btn" onclick="submitQuiz()">Submit Grand Test</button>
+        </form>
+    </div>
+
+    <div id="result-section">
+        <h2>మీ టెస్ట్ ఫలితాలు</h2>
+        <div class="score-circle" id="score-val">0%</div>
+        <p id="marks-summary" style="margin-bottom: 20px; font-size: 1.2rem;"></p>
+        <div id="review-container"></div>
+        <button onclick="location.reload()" style="padding: 10px 20px; cursor:pointer; background:#2c3e50; color:white; border:none; border-radius:5px;">Restart Test</button>
+    </div>
+
+    <div class="footer">
+        <p><strong>Prepared by: A Muninder Raju</strong></p>
+        <p>GHM CHINCHOLI B, District Nirmal</p>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "శిశు వికాసంలో 'పరిపక్వత' (Maturation) అనేది ప్రధానంగా దేనికి సంబంధించినది?",
+            options: ["అభ్యసనం", "జైవిక ప్రక్రియ (Biological Process)", "సాంఘిక వికాసం", "ప్రేరణ"],
+            correct: 1
+        },
+        {
+            q: "ఎడ్గార్ డేల్ అనుభవాల శంకువు ప్రకారం, కింది వాటిలో అత్యధిక అభ్యసన ప్రభావం దేనికి ఉంటుంది?",
+            options: ["చదవడం", "వినడం", "प्रत्यక్ష ప్రయోజనాత్మక అనుభవాలు", "ప్రదర్శనలు చూడటం"],
+            correct: 2
+        },
+        {
+            q: "పియాజే ప్రకారం, పిల్లవాడు 'కారణ-కార్య సంబంధాలను' (Cause and Effect) అర్థం చేసుకునే దశ ఏది?",
+            options: ["ఇంద్రియ చాలక దశ", "పూర్వ ప్రచాలక దశ", "మూర్త ప్రచాలక దశ", "అమూర్త ప్రచాలక దశ"],
+            correct: 2
+        },
+        {
+            q: "ఒక వ్యక్తి తనలోని తప్పులను ఇతరులకు ఆపాదించడాన్ని ఏ రకమైన రక్షక తంత్రం అంటారు?",
+            options: ["ప్రక్షేపణం (Projection)", "దమనం", "ప్రతిగమనం", "విస్థాపనం"],
+            correct: 0
+        },
+        {
+            q: "మల్టీపుల్ ఇంటెలిజెన్స్ సిద్ధాంతం ప్రకారం, తనను తాను అర్థం చేసుకోవడంలో సమర్థత కలిగిన వ్యక్తి ఏ ప్రజ్ఞను కలిగి ఉంటాడు?",
+            options: ["వ్యక్తంతర ప్రజ్ఞ (Interpersonal)", "వ్యక్తంతర్గత ప్రజ్ఞ (Intrapersonal)", "భాషా ప్రజ్ఞ", "తార్కిక ప్రజ్ఞ"],
+            correct: 1
+        },
+        {
+            q: "యత్నదోష అభ్యసన సిద్ధాంతంలో 'అభ్యాస నియమం' దేనిని నొక్కి చెబుతుంది?",
+            options: ["మనోవైఖరి", "పునరావృతం (Repetition)", "సంతోషం", "సంసిద్ధత"],
+            correct: 1
+        },
+        {
+            q: "బ్లూమ్స్ బోధనా లక్ష్యాల వర్గీకరణలో 'జ్ఞానాత్మక రంగం' దేనికి ప్రాధాన్యత ఇస్తుంది?",
+            options: ["శారీరక నైపుణ్యాలు", "మానసిక సామర్థ్యాలు", "భావోద్వేగాలు", "వైఖరులు"],
+            correct: 1
+        },
+        {
+            q: "ఎరిక్సన్ మనోసాంఘిక వికాస సిద్ధాంతం ప్రకారం, పాఠశాల వయస్సులో (6-12 ఏళ్లు) శిశువు ఎదుర్కొనే సంఘర్షణ ఏమిటి?",
+            options: ["నమ్మకం vs అవిశ్వాసం", "స్వయం ప్రతిపత్తి vs సిగ్గు", "పరిశ్రమ vs న్యూనత", "పాత్ర సందిగ్ధత"],
+            correct: 2
+        },
+        {
+            q: "కోల్‌బర్గ్ నైతిక వికాస సిద్ధాంతంలో 'మంచి బాలుడు/మంచి బాలిక' అనే ధోరణి ఏ స్థాయిలో ఉంటుంది?",
+            options: ["పూర్వ సంప్రదాయ స్థాయి", "సంప్రదాయ స్థాయి", "ఉత్తర సంప్రదాయ స్థాయి", "నియత ప్రచాలక స్థాయి"],
+            correct: 1
+        },
+        {
+            q: "వైగోట్స్కీ సిద్ధాంతం ప్రకారం, అభ్యసనంలో అత్యంత కీలకమైన అంశం ఏది?",
+            options: ["పరిపక్వత", "సాంఘిక పరస్పర చర్య", "జన్యువులు", "వ్యక్తిగత అన్వేషణ"],
+            correct: 1
+        },
+        {
+            q: "ప్రజ్ఞా లబ్ధి (IQ) స్థిరంగా ఉంటుందని భావించిన వారు?",
+            options: ["స్పియర్ మన్", "థర్ స్టన్", "బినే", "వేర్ క్లర్"],
+            correct: 0
+        },
+        {
+            q: "అభ్యసన వైకల్యం 'డిస్లెక్సియా' ప్రధానంగా దేనికి సంబంధించినది?",
+            options: ["రాయడం", "గణించడం", "చదవడం (Reading)", "వినడం"],
+            correct: 2
+        },
+        {
+            q: "పావ్ లోవ్ ప్రయోగంలో కుక్కకు ఆహారం చూపి గంట కొట్టినప్పుడు వచ్చే లాలాజలం ఏ రకమైన ప్రతిస్పందన?",
+            options: ["నిర్నిబంధిత ప్రతిస్పందన (UCR)", "నిబంధిత ప్రతిస్పందన (CR)", "సహజ ప్రతిస్పందన", "ఏదీ కాదు"],
+            correct: 1
+        },
+        {
+            q: "గెస్టాల్ట్ వాదుల ప్రకారం అభ్యసనం ఎలా జరుగుతుంది?",
+            options: ["యత్నదోషాల ద్వారా", "అంతర్దృష్టి ద్వారా (Insight)", "అనుకరణ ద్వారా", "శిక్ష ద్వారా"],
+            correct: 1
+        },
+        {
+            q: "పిల్లవాని వికాసంపై అత్యధిక ప్రభావం చూపేది?",
+            options: ["పాఠశాల", "క్రీడా మైదానం", "కుటుంబం మరియు పరిసరాలు", "సినిమాలు"],
+            correct: 2
+        },
+        {
+            q: "బ్లూమ్స్ వర్గీకరణలో అత్యున్నత స్థాయి లక్ష్యం (జ్ఞానాత్మక రంగంలో)?",
+            options: ["జ్ఞానం", "అవగాహన", "మూల్యాంకనం (Evaluation)", "సంశ్లేషణ"],
+            correct: 2
+        },
+        {
+            q: "కింది వాటిలో 'కృత్యధార బోధన' (Activity Based Learning) ప్రధాన ఉద్దేశ్యం?",
+            options: ["పిల్లలను బిజీగా ఉంచడం", "అభ్యసనంలో పిల్లవాని భాగస్వామ్యం", "సిలబస్ పూర్తి చేయడం", "క్రమశిక్షణ"],
+            correct: 1
+        },
+        {
+            q: "విద్యా హక్కు చట్టం (RTE) ప్రకారం ప్రాథమిక పాఠశాలలో విద్యార్థి-ఉపాధ్యాయ నిష్పత్తి?",
+            options: ["30:1", "35:1", "40:1", "25:1"],
+            correct: 0
+        },
+        {
+            q: "ఒక వ్యక్తి తన పాత పేరును మర్చిపోయి కొత్త పేరుతో పిలవాలని కోరుకోవడం ఏ రకమైన రక్షక తంత్రం?",
+            options: ["తాదాత్మీకరణం", "విస్థాపనం", "ప్రతిగమనం", "దమనం"],
+            correct: 0
+        },
+        {
+            q: "NCF 2005 ప్రకారం జ్ఞాన నిర్మాణం ఎవరి ద్వారా జరగాలి?",
+            options: ["ఉపాధ్యాయుడు", "పాఠ్యపుస్తకం", "విద్యార్థి స్వయంగా (Student himself)", "ప్రభుత్వం"],
+            correct: 2
+        },
+        {
+            q: "ప్రజ్ఞా మాపన పితామహుడు ఆల్ఫ్రెడ్ బినే ఏ దేశస్థుడు?",
+            options: ["అమెరికా", "ఫ్రాన్స్", "జర్మనీ", "ఇంగ్లాండ్"],
+            correct: 1
+        },
+        {
+            q: "మానసిక వయస్సు (MA) భావనను బినే ఏ సంవత్సరంలో ప్రవేశపెట్టారు?",
+            options: ["1905", "1908", "1912", "1916"],
+            correct: 1
+        },
+        {
+            q: "పిల్లల సృజనాత్మకత ఏ వయస్సులో ఎక్కువగా ఉంటుంది?",
+            options: ["శైశవ దశ", "బాల్య దశ", "కౌమార దశ", "వయోజన దశ"],
+            correct: 1
+        },
+        {
+            q: "ఒక విద్యార్థి అభ్యసనంలో వెనుకబడి ఉంటే ఉపాధ్యాయుడు మొదట చేయవలసింది?",
+            options: ["శిక్షించడం", "కారణాలను అన్వేషించడం", "ట్యూషన్ కు పంపడం", "పాఠశాల నుండి తీసివేయడం"],
+            correct: 1
+        },
+        {
+            q: "IQ కనుగొనే సూత్రంలో 100 తో ఎందుకు గుణిస్తారు?",
+            options: ["దశాంశ బిందువును తొలగించడానికి", "శాతాన్ని కనుగొనడానికి", "స్థిరమైన సంఖ్య కోసం", "ఏదీ కాదు"],
+            correct: 0
+        },
+        {
+            q: "అభ్యసన బదలాయింపులో 'సమరూప మూలకాల సిద్ధాంతాన్ని' ఇచ్చిన వారు?",
+            options: ["జుడ్", "బాగ్లే", "థోర్న్ డైక్", "స్కిన్నర్"],
+            correct: 2
+        },
+        {
+            q: "పిల్లల్లో 'మూర్తిమత్వం' అనేది దేని కలయిక?",
+            options: ["కేవలం రూపం", "అనువంశికత x పరిసరాలు", "కేవలం విద్య", "కేవలం ప్రవర్తన"],
+            correct: 1
+        },
+        {
+            q: "S-R బంధం బలహీనపడటాన్ని థోర్న్ డైక్ ఏమన్నారు?",
+            options: ["ఉపయోగ నియమం", "అనుపయోగ నియమం (Law of Disuse)", "ఫలిత నియమం", "ఏదీ కాదు"],
+            correct: 1
+        },
+        {
+            q: "ప్రైవేట్ స్పీచ్ (Private Speech) పిల్లల అభివృద్ధికి తోడ్పడుతుందని చెప్పిన వారు?",
+            options: ["పియాజే", "వైగోట్స్కీ", "చోమ్ స్కీ", "బాండూరా"],
+            correct: 1
+        },
+        {
+            q: "మూర్తిమత్వ మాపనంలో 'రోషాక్ పరీక్ష' దేనిని ఉపయోగిస్తుంది?",
+            options: ["కథలు", "మసి మరకలు (Inkblots)", "వాక్యాలు", "బొమ్మలు"],
+            correct: 1
+        }
+    ];
+
+    let timer;
+    let timeLeft = 1800;
+
+    function startTimer() {
+        timer = setInterval(() => {
+            timeLeft--;
+            let mins = Math.floor(timeLeft / 60);
+            let secs = timeLeft % 60;
+            document.getElementById('timer').innerText = `Time Left: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            if (timeLeft <= 0) { clearInterval(timer); submitQuiz(); }
+        }, 1000);
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        questions.forEach((q, index) => {
+            let optionsHtml = q.options.map((opt, i) => `
+                <div class="option-item">
+                    <label><input type="radio" name="q${index}" value="${i}"> ${opt}</label>
+                </div>
+            `).join('');
+            container.innerHTML += `<div class="question-card"><div class="question-text">${index + 1}. ${q.q}</div>${optionsHtml}</div>`;
+        });
+    }
+
+    function submitQuiz() {
+        clearInterval(timer);
+        let score = 0;
+        let reviewHtml = "";
+        questions.forEach((q, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const userAns = selected ? parseInt(selected.value) : -1;
+            const isCorrect = userAns === q.correct;
+            if (isCorrect) score++;
+            reviewHtml += `<div class="review-card ${isCorrect ? 'correct-card' : 'wrong-card'}">
+                <p><strong>Q${index + 1}:</strong> ${q.q}</p>
+                <p>Your Answer: ${userAns === -1 ? 'Not Answered' : q.options[userAns]}</p>
+                ${!isCorrect ? `<p style="color:#38a169; font-weight:bold;">Correct Answer: ${q.options[q.correct]}</p>` : ''}
+            </div>`;
+        });
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('result-section').style.display = 'block';
+        document.getElementById('score-val').innerText = `${((score/30)*100).toFixed(1)}%`;
+        document.getElementById('marks-summary').innerText = `You scored ${score} out of 30`;
+        document.getElementById('review-container').innerHTML = reviewHtml;
+        window.scrollTo(0,0);
+    }
+
+    window.onload = () => { renderQuestions(); startTimer(); };
+</script>
+</body>
+</html>
